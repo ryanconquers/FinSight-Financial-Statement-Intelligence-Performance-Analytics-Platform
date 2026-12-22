@@ -1,8 +1,8 @@
 # FinSight — Financial Statement Intelligence & Performance Analytics Platform
 
-FinSight is an early-stage financial analytics application for importing source-backed company statements, calculating documented performance metrics, and displaying their inputs and provenance. No real company disclosures have been onboarded; the interface says so and shows no fabricated financial results.
+FinSight is an early-stage financial analytics application for importing source-backed company statements, calculating documented performance metrics, and displaying their inputs and provenance. One company is loaded so far: Asian Paints, FY2023 to FY2026, typed from its consolidated results filed with the NSE. No figure is invented to fill a gap.
 
-> **Current status:** M1–M3 are deployed as previously verified. M4 source is present but its deployment was not rechecked for this release; M5 is implemented in this working branch and has not been deployed. The live API has no company records, so no company-level metrics, provenance, risk analysis, peer results, reports, or forecasts have been verified end to end and no financial results are shown.
+> **Current status:** M1–M3 are deployed as previously verified. M4 source is present but its deployment was not rechecked for this release; M5 is implemented in this working branch and has not been deployed. The live API has no company records, so the website shows a saved copy of the engine's answers for Asian Paints instead. If the live API answers with companies, the website switches to it.
 
 ## Objectives and use cases
 
@@ -22,7 +22,7 @@ source-backed CSV -> validation -> SQLite observations
                                       |
                 FastAPI analysis, saved forecast and export endpoints
                                       |
-                    Next.js dashboard (empty by default)
+                    Next.js dashboard (saved copy, or the live API)
 ```
 
 Metric calculations are separate from SQLite reads and HTTP presentation. Metrics, insights, peer comparisons, and reports are calculated at request time and are not stored as derived data. Saved assumption-based forecast snapshots and revisions are stored separately so each forecast can be reproduced and checked against changes to its historical baseline. SQLite initialization is versioned and transaction-safe; persistence requires a durable volume in production.
@@ -37,7 +37,8 @@ src/finsight/ingestion/ Existing CSV parser
 src/finsight/validation/Existing CSV rules and reports
 web/                    Next.js App Router dashboard
 config/                 Example configuration
-data/raw/               Empty location reserved for source-backed files
+data/raw/               Company figures typed from official filings
+scripts/                build_snapshot.py makes the website's saved copy
 docs/                   Data contract, metric formulas, schema, deployment notes
 tests/                  Temporary-data Python tests
 README.md               Current project and setup guide
@@ -111,7 +112,13 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. Set `NEXT_PUBLIC_FINSIGHT_API_URL` to the backend origin when it is not `http://localhost:8000`. The page includes company/basis/year selectors, reported input and provenance views, metrics, M4A risk findings, deterministic insights, peer comparison, analyst reports, and saved assumption-driven forecasts with scenario comparison, sensitivity, and exports. No sample chart or company ranking is included. Forecasting remains empty until a source-backed company baseline is available.
+Open `http://localhost:3000`. Set `NEXT_PUBLIC_FINSIGHT_API_URL` to the backend origin when it is not `http://localhost:8000`. The page includes company/basis/year selectors, reported input and provenance views, metrics, M4A risk findings, deterministic insights, peer comparison, analyst reports, and saved assumption-driven forecasts with scenario comparison, sensitivity, and exports. The dashboard shows `web/public/snapshot.json` first and switches to the API when it answers with at least one company. To rebuild that file after changing the engine or the data:
+
+```bash
+PYTHONPATH=src python scripts/build_snapshot.py
+```
+
+`tests/test_snapshot.py` fails when the file is out of date.
 
 ## Tests and build checks
 

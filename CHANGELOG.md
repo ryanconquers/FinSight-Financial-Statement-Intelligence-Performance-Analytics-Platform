@@ -4,6 +4,14 @@ All notable project changes are documented here in reverse chronological order.
 
 ## [Unreleased]
 
+### New interface and first company
+
+- **Interface:** Rebuilt as seven tabs (Overview, Ratios, Statements, Checks, Peers, Forecast, Sources) with charts, larger type and a phone layout. The single page component is split into `web/components` and `web/lib`.
+- **Data:** Added Asian Paints FY2023 to FY2026 (`data/raw/asian_paints.csv`, 68 rows) from two NSE filings. Cost of goods sold, EBITDA, EBIT and trade payables are sums of reported lines and are labelled as such. EBITDA includes other income. Purchases are not reported on one line, so payable days and the cash conversion cycle stay unavailable.
+- **Saved copy:** `scripts/build_snapshot.py` runs the real API over the data and saves its answers for the website, which is hosted without a server.
+- **Fixed:** The API returned random 500 errors when several requests arrived together, because SQLite connections were used from more than one thread.
+- **Fixed:** Bull and bear forecasts made in the form had no tax rate, so their net profit and cash flow were blank.
+
 ### M5 — Assumption-driven forecasting and scenario analysis
 
 - **Features added:** Pure Decimal driver engine for revenue, gross profit/COGS, operating expenses, EBITDA, EBIT, taxes, net income, working capital, simplified operating cash flow, and unlevered free cash flow; explicit year-by-year Base/Bull/Bear assumptions; bounded engine-backed sensitivity; actual/forecast period series; SQLite v1-to-v2 migration with company-scoped forecast snapshots and immutable revisions; stale-baseline detection; forecast CRUD/scenario/revision/sensitivity/actual/export APIs; GitHub Pages POST/PUT CORS support; frontend forecast form, scenario tables, saved forecast retrieval, sensitivity, and JSON/CSV downloads with assumptions, definitions, provenance, and limitations.
