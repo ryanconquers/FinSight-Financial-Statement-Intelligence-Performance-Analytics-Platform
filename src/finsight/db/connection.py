@@ -42,7 +42,9 @@ def connect_database(path: str | Path) -> sqlite3.Connection:
     validate_database_path(configured_path)
     if configured_path != ":memory:":
         Path(configured_path).expanduser().parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(configured_path, timeout=30)
+    # FastAPI opens a request's connection in one worker thread and may use it in another. That is
+    # safe here because every request has its own connection and uses it one step at a time.
+    connection = sqlite3.connect(configured_path, timeout=30, check_same_thread=False)
     connection.row_factory = sqlite3.Row
     try:
         connection.execute("PRAGMA foreign_keys = ON")
